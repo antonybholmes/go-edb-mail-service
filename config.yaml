@@ -8,6 +8,8 @@ app:
     doNotReply: "Please do not reply to this email as we are not able to respond to messages sent to this address."
 aws:
   sqs:
+    urls:
+      mail: https://sqs.us-east-1.amazonaws.com/117630446508/edb-mail-service
     threads: 5
     waitTimeSecs: 10
     maxReceiveCount: 5
