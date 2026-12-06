@@ -79,8 +79,9 @@ func main() {
 		log.Fatal().Err(err).Msg("Failed to create email handler")
 	}
 
-	sqsConsumer, err := awsweb.NewSQSConsumer(sqsClient,
-		appconfig.AWS.SQS.URLs.Mail,
+	sqsStore := awsweb.NewSQSStore(sqsClient, appconfig.AWS.SQS.URLs.Mail)
+
+	sqsConsumer, err := awsweb.NewSQSConsumer(sqsStore,
 		appconfig.AWS.SQS.Threads,
 		appconfig.AWS.SQS.WaitTimeSecs,
 		appconfig.AWS.SQS.MaxReceiveCount,
