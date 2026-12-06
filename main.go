@@ -134,7 +134,7 @@ func runGin(appconfig *config.AppConfig, emailQueue email.MailQueue) {
 	//router.Use(sessions.Sessions(cfg.Session.Name, store)) // Load sessions for routes that need them
 	router.Use(gin.Recovery())
 
-	claimsParser := middleware.NewUserJWTParser(webmiddleware.NewJwtClaimsES256Parser(appconfig.Auth.Keys.JwtES256PublicKey))
+	claimsParser := middleware.NewUserJWTParser(webmiddleware.NewJwtClaimsECDSAParser(appconfig.Auth.Keys.JwtES256PublicKey))
 
 	jwtIsAccessTokenMiddleware := middleware.JWTIsSpecificTokenTypeMiddleware(token.TokenTypeAccess, claimsParser)
 
