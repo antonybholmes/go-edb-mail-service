@@ -3,7 +3,6 @@ package config
 import (
 	"crypto"
 	"os"
-	"sync"
 
 	"github.com/antonybholmes/go-sys/auth"
 	"github.com/antonybholmes/go-sys/log"
@@ -51,22 +50,9 @@ type AppConfig struct {
 
 const (
 	Copyright  = "Copyright (C) 2026 Antony Holmes"
-	AppId      = "edb-mailserver"
-	AppName    = "Experiments Mail Server"
+	AppId      = "edb-mail-service"
+	AppName    = "Experiments Mail Service"
 	ConfigFile = "config.yaml"
-)
-
-var (
-	once sync.Once
-	cfg  *AppConfig
-
-	Updated string
-	//RedisAddr     string
-	//RedisPassword string
-
-	//UrlSignIn      string
-	//UrlVerifyEmail string
-	//SqsQueueURL    *string
 )
 
 func loadYaml() AppConfig {

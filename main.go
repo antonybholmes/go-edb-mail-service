@@ -128,8 +128,8 @@ func runGin(appconfig *config.AppConfig, emailQueue email.MailQueue) {
 	router.SetTrustedProxies(appconfig.App.TrustedProxies)
 
 	//router.Use(cors.New(corsConfig))                       // Check CORS first
-	router.Use(middleware.ErrorHandlerMiddleware()) // Handle errors early
-	router.Use(middleware.LoggingMiddleware())      // Log relevant requests only
+	router.Use(webmiddleware.ErrorHandlerMiddleware()) // Handle errors early
+	router.Use(middleware.LoggingMiddleware())         // Log relevant requests only
 	//outer.Use(otelgin.Middleware("edb-server"))           // Trace valid requests
 	//router.Use(sessions.Sessions(cfg.Session.Name, store)) // Load sessions for routes that need them
 	router.Use(gin.Recovery())
