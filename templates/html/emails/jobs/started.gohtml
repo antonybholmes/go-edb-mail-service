@@ -1,0 +1,11 @@
+{{define "content"}}
+
+<p>Hi {{.Name}},</p>
+<p>
+  Your <strong style="text-transform: capitalize">{{.Job.Type}}</strong> job started on {{.CreatedAt}}. You will be
+  notified once the job has finished.
+</p>
+
+{{template "details" . }}
+
+{{ end }}

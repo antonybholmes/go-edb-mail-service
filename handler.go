@@ -222,9 +222,9 @@ func (h *EmailHandler) SendJobEmail(mail *jobs.MailQueueItem) error {
 	case jobs.JobStatusSubmitted:
 		title = "Job Submitted"
 		file = "templates/html/emails/jobs/submitted.gohtml"
-	case jobs.JobStatusRunning:
-		title = "Job Running"
-		file = "templates/html/emails/jobs/running.gohtml"
+	case jobs.JobStatusStarted:
+		title = "Job Started"
+		file = "templates/html/emails/jobs/started.gohtml"
 	case jobs.JobStatusCompleted:
 		title = "Job Completed"
 		file = "templates/html/emails/jobs/completed.gohtml"

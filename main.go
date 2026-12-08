@@ -56,25 +56,24 @@ func setLocalTimeZone() {
 
 func main() {
 	env.Load()
-
 	// Set the local time zone to America/New_York
 	setLocalTimeZone()
 
 	log.SetAppName(config.AppId)
 
-	appconfig := config.Load()
-
 	ctx := context.Background()
 
-	cfg, err := awsconfig.LoadDefaultConfig(context.Background())
+	awsCfg, err := awsconfig.LoadDefaultConfig(context.Background())
 
 	if err != nil {
 		log.Fatal().Err(err).Msg("Failed to load AWS config")
 	}
 
-	sqsClient := sqs.NewFromConfig(cfg)
+	appconfig := config.Load(ctx, awsCfg)
 
-	emailHandler, err := NewEmailHandler(cfg, appconfig)
+	sqsClient := sqs.NewFromConfig(awsCfg)
+
+	emailHandler, err := NewEmailHandler(awsCfg, appconfig)
 	if err != nil {
 		log.Fatal().Err(err).Msg("Failed to create email handler")
 	}

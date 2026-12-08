@@ -1,11 +1,15 @@
 package config
 
 import (
+	"context"
 	"crypto"
 	"os"
 
 	"github.com/antonybholmes/go-sys/auth"
 	"github.com/antonybholmes/go-sys/log"
+	awsweb "github.com/antonybholmes/go-web/aws"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/ssm"
 
 	"github.com/antonybholmes/go-sys"
 	"github.com/antonybholmes/go-sys/env"
@@ -39,7 +43,7 @@ type AppConfig struct {
 	AWS struct {
 		SQS struct {
 			URLs struct {
-				Mail string `yaml:"mail"`
+				Mail string `yaml:"-"`
 			} `yaml:"urls"`
 			Threads         int `yaml:"threads"`
 			WaitTimeSecs    int `yaml:"waitTimeSecs"`
@@ -72,7 +76,7 @@ func loadYaml() AppConfig {
 }
 
 // Load reads the configuration from the YAML file and environment variables.
-func Load() *AppConfig {
+func Load(ctx context.Context, awsCfg aws.Config) *AppConfig {
 
 	cfg := loadYaml()
 	//env.Load("version.env")
@@ -103,6 +107,12 @@ func Load() *AppConfig {
 	}
 
 	cfg.Auth.Keys.JwtES256PublicKey = publicKey
+
+	ssmClient := ssm.NewFromConfig(awsCfg)
+	ssmMailStore := awsweb.NewSSMStore(ssmClient, "/edb-mail-service")
+	ssmMailSettingsStore := awsweb.NewSSMSettingsStore(ssmMailStore)
+
+	cfg.AWS.SQS.URLs.Mail = ssmMailSettingsStore.GetSecureAutoSetting(ctx, "/aws/sqs/urls/mail")
 
 	return &cfg
 }
