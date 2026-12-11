@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"uuid"
 
 	"github.com/antonybholmes/go-jobs"
 	email "github.com/antonybholmes/go-mail"
@@ -31,7 +32,13 @@ func (s *EmailRoutes) TestRoute(c *gin.Context) {
 
 	ctx := c.Request.Context()
 
-	mailItem := email.NewTestMailItem(user.Subject, user.Email)
+	userId, err := uuid.Parse(user.Subject)
+	if err != nil {
+		c.Error(err)
+		return
+	}
+
+	mailItem := email.NewTestMailItem(userId, user.Email)
 
 	if err := s.emailQueue.SendMail(ctx, mailItem); err != nil {
 		log.Debug().Err(err).Msgf("Failed to send test email to %s", user.Email)
