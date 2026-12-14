@@ -20,6 +20,11 @@ import (
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
 	"github.com/gin-gonic/gin"
+
+	// Importing this package sets GOMEMLIMIT automatically from the cgroup memory limit.
+	// By default, it sets GOMEMLIMIT to 90% of the cgroup memory limit.
+	// Set the AUTOMEMLIMIT environment variable to a ratio in (0.0, 1.0], or "off".
+	_ "github.com/KimMachineGun/automemlimit"
 )
 
 // func initLogger() {
