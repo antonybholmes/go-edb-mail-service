@@ -24,6 +24,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sqs v1.54.1
 	github.com/aws/aws-sdk-go-v2/service/ssm v1.85.1
 	github.com/gin-gonic/gin v1.12.0
+	go.mongodb.org/mongo-driver v1.17.9
 	go.yaml.in/yaml/v4 v4.0.0
 	golang.org/x/text v0.45.0
 )
@@ -79,6 +80,8 @@ require (
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
 	github.com/modern-go/reflect2 v1.0.2 // indirect
+	github.com/oschwald/geoip2-golang/v2 v2.5.0 // indirect
+	github.com/oschwald/maxminddb-golang/v2 v2.8.0 // indirect
 	github.com/panjf2000/ants v1.3.0 // indirect
 	github.com/pbnjay/memory v0.0.0-20210728143218-7b4eea64cf58 // indirect
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect

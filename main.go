@@ -21,6 +21,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
 	"github.com/gin-gonic/gin"
 
+	webforms "github.com/antonybholmes/go-web/forms"
+
 	// Importing this package sets GOMEMLIMIT automatically from the cgroup memory limit.
 	// By default, it sets GOMEMLIMIT to 90% of the cgroup memory limit.
 	// Set the AUTOMEMLIMIT environment variable to a ratio in (0.0, 1.0], or "off".
@@ -93,7 +95,7 @@ func main() {
 
 	// Create the email queue sending emails
 	emailQueue := awsmail.NewSQSMailQueue(sqsClient,
-		appconfig.App.Email.From,
+		webforms.MustParseEmailAddress(appconfig.App.Email.From),
 		appconfig.AWS.SQS.URLs.Mail)
 
 	if err != nil {

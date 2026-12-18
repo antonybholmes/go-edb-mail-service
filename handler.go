@@ -6,7 +6,6 @@ import (
 	"fmt"
 	htmltemplate "html/template"
 	"io"
-	"net/mail"
 	"net/url"
 	"strings"
 
@@ -15,6 +14,7 @@ import (
 	email "github.com/antonybholmes/go-mail"
 	awsmail "github.com/antonybholmes/go-mail/aws"
 	"github.com/antonybholmes/go-web"
+	webforms "github.com/antonybholmes/go-web/forms"
 	"github.com/aws/aws-sdk-go-v2/aws"
 
 	"github.com/antonybholmes/go-sys/log"
@@ -34,7 +34,7 @@ type (
 		Payload       *jobs.Payload            `json:"payload,omitempty"`
 		Job           *jobs.Job                `json:"job,omitempty"`
 		Name          string                   `json:"name,omitempty"`
-		From          string                   `json:"from,omitempty"`
+		From          *webforms.EmailAddress   `json:"from,omitempty"`
 		Links         map[string]web.SignedURL `json:"link,omitempty"`
 		DoNotReply    string                   `json:"doNotReply,omitempty"`
 		// To indiate a time when event happened
@@ -60,7 +60,7 @@ const (
 )
 
 func NewEmailHandler(cfg aws.Config, appconfig *config.AppConfig) (*EmailHandler, error) {
-	address, err := mail.ParseAddress(appconfig.App.Email.From)
+	address, err := webforms.ParseEmailAddress(appconfig.App.Email.From)
 
 	if err != nil {
 		return nil, fmt.Errorf("invalid from address: %w", err)
@@ -246,12 +246,6 @@ func (h *EmailHandler) SendEmailWithToken(subject string,
 	links map[string]web.SignedURL,
 	contentTemplateFile string) error {
 
-	address, err := mail.ParseAddress(m.To)
-
-	if err != nil {
-		return err
-	}
-
 	var body bytes.Buffer
 
 	// All templates are called layout
@@ -261,11 +255,7 @@ func (h *EmailHandler) SendEmailWithToken(subject string,
 		return err
 	}
 
-	firstName, err := GetFirstNameFromMailItem(m, address)
-
-	if err != nil {
-		return err
-	}
+	firstName := GetFirstNameFromMailItem(m, m.To)
 
 	link := ""
 
@@ -332,7 +322,7 @@ func (h *EmailHandler) SendEmailWithToken(subject string,
 	}
 
 	err = h.Mailer.SendHtmlMail(context.Background(),
-		address,
+		m.To,
 		subject,
 		body.String())
 
@@ -340,7 +330,7 @@ func (h *EmailHandler) SendEmailWithToken(subject string,
 		return err
 	}
 
-	log.Info().Msgf("%s email sent to %s", m.EmailType, address.Address)
+	log.Info().Msgf("%s email sent to %s", m.EmailType, m.To.Address)
 
 	return nil
 }
@@ -348,12 +338,6 @@ func (h *EmailHandler) SendEmailWithToken(subject string,
 func (h *EmailHandler) sendJobEmail(subject string,
 	m *jobs.MailQueueItem,
 	templateFile string) error {
-
-	address, err := mail.ParseAddress(m.To)
-
-	if err != nil {
-		return err
-	}
 
 	var body bytes.Buffer
 
@@ -366,10 +350,7 @@ func (h *EmailHandler) sendJobEmail(subject string,
 		return err
 	}
 
-	firstName, err := GetFirstNameFromMailItem(m, address)
-	if err != nil {
-		return err
-	}
+	firstName := GetFirstNameFromMailItem(m, m.To)
 
 	// Format the job creation date for display in the email
 	formattedDate := m.Job.UpdatedAt.Format("Jan 2, 2006 3:04:05 PM")
@@ -390,7 +371,7 @@ func (h *EmailHandler) sendJobEmail(subject string,
 	}
 
 	err = h.Mailer.SendHtmlMail(context.Background(),
-		address,
+		m.To,
 		subject,
 		body.String())
 
@@ -398,19 +379,13 @@ func (h *EmailHandler) sendJobEmail(subject string,
 		return err
 	}
 
-	log.Info().Msgf("%s email sent to %s", m.EmailType, address.Address)
+	log.Info().Msgf("%s email sent to %s", m.EmailType, m.To.Address)
 
 	return nil
 }
 
 func (h *EmailHandler) SendTestEmail(
 	m *jobs.MailQueueItem) error {
-
-	address, err := mail.ParseAddress(m.To)
-
-	if err != nil {
-		return err
-	}
 
 	var body bytes.Buffer
 
@@ -421,10 +396,7 @@ func (h *EmailHandler) SendTestEmail(
 		return err
 	}
 
-	firstName, err := GetFirstNameFromMailItem(m, address)
-	if err != nil {
-		return err
-	}
+	firstName := GetFirstNameFromMailItem(m, m.To)
 
 	log.Debug().Msgf("First name: %s", firstName)
 
@@ -441,7 +413,7 @@ func (h *EmailHandler) SendTestEmail(
 	}
 
 	err = h.Mailer.SendHtmlMail(context.Background(),
-		address,
+		m.To,
 		"System Test Email",
 		body.String())
 
@@ -449,7 +421,7 @@ func (h *EmailHandler) SendTestEmail(
 		return err
 	}
 
-	log.Info().Msgf("%s email sent to %s", m.EmailType, address.Address)
+	log.Info().Msgf("%s email sent to %s", m.EmailType, m.To.Address)
 
 	return nil
 }
@@ -492,39 +464,27 @@ func (h *EmailHandler) SendMail(cts context.Context, m *jobs.MailQueueItem) erro
 
 // Tries to figure out the recipient's name from the mail item or email address.
 // If name is provided, it is used; otherwise, the name is guessed from the email address.
-func GetNameFromMailItem(m *jobs.MailQueueItem, address *mail.Address) (string, error) {
-	var name string = ""
+func GetNameFromMailItem(m *jobs.MailQueueItem, email *webforms.EmailAddress) string {
 
 	log.Debug().Msgf("Name: %s", m.Name)
 
 	if m.Name != "" {
-		name = m.Name
-	} else {
-		log.Debug().Msgf("Name not provided, guessing from email address: %s", address.Address)
-		// Guess the first name from the email address.
-		name = strings.Split(address.Address, "@")[0]
-
-		name = strings.ReplaceAll(name, ".", " ")
-
-		c := cases.Title(language.English)
-		name = c.String(name)
+		return m.Name
 	}
 
-	return name, nil
+	return webforms.GetNameFromEmail(email)
+
 }
 
 // Tries to figure out the recipient's name from the mail item or email address.
 // If name is provided, it is used; otherwise, the name is guessed from the email address.
-func GetFirstNameFromMailItem(m *jobs.MailQueueItem, address *mail.Address) (string, error) {
-	name, err := GetNameFromMailItem(m, address)
-	if err != nil {
-		return "", err
-	}
+func GetFirstNameFromMailItem(m *jobs.MailQueueItem, email *webforms.EmailAddress) string {
+	name := GetNameFromMailItem(m, email)
 
 	// Use only the first word of the name if there are still spaces
 	name = strings.Split(name, " ")[0]
 
-	return name, nil
+	return name
 }
 
 func ParseFiles(contentTemplateFiles ...string) (*htmltemplate.Template, error) {
