@@ -21,7 +21,7 @@ type (
 // If user sends a signed access token, they should
 // receive a test email at their registered email address.
 func (s *EmailRoutes) TestRoute(c *gin.Context) {
-	user, err := middleware.GetJwtUser(c)
+	user, err := middleware.GetJWTUser(c)
 
 	if err != nil {
 		c.Error(err)

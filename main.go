@@ -12,8 +12,8 @@ import (
 	awsmail "github.com/antonybholmes/go-mail/aws"
 	"github.com/antonybholmes/go-sys/env"
 	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-users"
 	"github.com/antonybholmes/go-users/middleware"
-	"github.com/antonybholmes/go-users/token"
 	"github.com/antonybholmes/go-web"
 	awsweb "github.com/antonybholmes/go-web/aws"
 	webmiddleware "github.com/antonybholmes/go-web/middleware"
@@ -143,7 +143,7 @@ func runGin(appconfig *config.AppConfig, emailQueue email.MailQueue) {
 
 	claimsParser := middleware.NewUserJWTParser(webmiddleware.NewJwtClaimsECDSAParser(appconfig.Auth.Keys.JwtES256PublicKey))
 
-	jwtIsAccessTokenMiddleware := middleware.JWTIsSpecificTokenTypeMiddleware(token.TokenTypeAccess, claimsParser)
+	jwtIsAccessTokenMiddleware := middleware.JWTIsSpecificTokenTypeMiddleware(users.TokenTypeAccess, claimsParser)
 
 	v1Routes := router.Group("/v1")
 
