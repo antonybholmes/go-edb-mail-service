@@ -15,9 +15,9 @@ replace github.com/antonybholmes/go-jobs => ../go-jobs
 require (
 	github.com/KimMachineGun/automemlimit v1.0.2
 	github.com/antonybholmes/go-jobs v0.0.0
-	github.com/antonybholmes/go-mail v0.0.0-20261212184003-3ef298901551
-	github.com/antonybholmes/go-sys v0.0.0-20261215155314-0527c1a9ff07
-	github.com/antonybholmes/go-users v0.0.0-20261216205657-2de5aeb9edcf
+	github.com/antonybholmes/go-mail v0.0.0-20261220035339-568a2aa40ec7
+	github.com/antonybholmes/go-sys v0.0.0-20261221174702-1c6fde487aeb
+	github.com/antonybholmes/go-users v0.0.0-20261221180313-257a3531d0b3
 	github.com/antonybholmes/go-web v0.0.0
 	github.com/aws/aws-sdk-go-v2 v1.51.1
 	github.com/aws/aws-sdk-go-v2/config v1.34.2
@@ -47,14 +47,14 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sso v1.41.2 // indirect
 	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.46.2 // indirect
 	github.com/aws/aws-sdk-go-v2/service/sts v1.57.2 // indirect
-	github.com/aws/smithy-go v1.31.2 // indirect
+	github.com/aws/smithy-go v1.32.0 // indirect
 	github.com/bytedance/gopkg v0.1.4 // indirect
 	github.com/bytedance/sonic v1.16.0 // indirect
 	github.com/bytedance/sonic/loader v0.5.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cloudwego/base64x v0.1.7 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.17 // indirect
-	github.com/gin-contrib/sessions v1.1.5 // indirect
+	github.com/gin-contrib/sessions v1.1.6 // indirect
 	github.com/gin-contrib/sse v1.2.1 // indirect
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-playground/universal-translator v0.18.2 // indirect
@@ -99,7 +99,7 @@ require (
 	go.uber.org/atomic v1.12.0 // indirect
 	golang.org/x/arch v0.34.0 // indirect
 	golang.org/x/crypto v0.62.0 // indirect
-	golang.org/x/exp v0.0.0-20261218190411-d2ce13eaf1d9 // indirect
+	golang.org/x/exp v0.0.0-20261221221335-b60be12c2001 // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
