@@ -315,18 +315,14 @@ func (h *EmailHandler) SendEmailWithToken(subject string,
 		}
 	}
 
-	err = ExecuteTemplate(t, &body, &emailBody)
-
-	if err != nil {
+	if err = ExecuteTemplate(t, &body, &emailBody); err != nil {
 		return err
 	}
 
-	err = h.Mailer.SendHtmlMail(context.Background(),
+	if err = h.Mailer.SendHtmlMail(context.Background(),
 		m.To,
 		subject,
-		body.String())
-
-	if err != nil {
+		body.String()); err != nil {
 		return err
 	}
 
@@ -364,18 +360,14 @@ func (h *EmailHandler) sendJobEmail(subject string,
 		DoNotReply: h.Config.App.Email.DoNotReply,
 	}
 
-	err = ExecuteTemplate(t, &body, &emailBody)
-
-	if err != nil {
+	if err = ExecuteTemplate(t, &body, &emailBody); err != nil {
 		return err
 	}
 
-	err = h.Mailer.SendHtmlMail(context.Background(),
+	if err = h.Mailer.SendHtmlMail(context.Background(),
 		m.To,
 		subject,
-		body.String())
-
-	if err != nil {
+		body.String()); err != nil {
 		return err
 	}
 
@@ -406,18 +398,14 @@ func (h *EmailHandler) SendTestEmail(
 		DoNotReply: h.Config.App.Email.DoNotReply,
 	}
 
-	err = ExecuteTemplate(t, &body, &emailBody)
-
-	if err != nil {
+	if err = ExecuteTemplate(t, &body, &emailBody); err != nil {
 		return err
 	}
 
-	err = h.Mailer.SendHtmlMail(context.Background(),
+	if err = h.Mailer.SendHtmlMail(context.Background(),
 		m.To,
 		"System Test Email",
-		body.String())
-
-	if err != nil {
+		body.String()); err != nil {
 		return err
 	}
 

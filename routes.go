@@ -28,8 +28,6 @@ func (s *EmailRoutes) TestRoute(c *gin.Context) {
 		return
 	}
 
-	log.Debug().Msgf("Sending queue test email to %s", user.Email)
-
 	ctx := c.Request.Context()
 
 	userId, err := uuid.Parse(user.Subject)
