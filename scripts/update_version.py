@@ -1,11 +1,11 @@
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 
 INC = 2
 
 # current time and date
 # datetime object
-time = datetime.now()
+time = datetime.now(timezone.utc)
 
 major = time.strftime("%y")  # str(time.year)[:-2]
 minor = time.month
