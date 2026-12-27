@@ -33,7 +33,9 @@ build += INC
 
 config["version"] = f"{major}.{minor}.{patch}.{build}"
 config["build"] = build
-config["updated"] = time.strftime("%b %d, %Y")
+utctime = time.isoformat()
+
+config["updated"] = str(utctime)
 
 with open("version.json", "w") as f:
     json.dump(config, f, indent=4)
