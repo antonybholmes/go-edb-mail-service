@@ -29,7 +29,7 @@ type AppConfig struct {
 		Port           string   `yaml:"port"`
 		TrustedProxies []string `yaml:"trustedProxies"`
 
-		Version sys.VersionInfo `yaml:"-"`
+		Version *sys.VersionInfo `yaml:"-"`
 	} `yaml:"app"`
 	Auth struct {
 		Keys struct {
@@ -53,7 +53,6 @@ type AppConfig struct {
 }
 
 const (
-	Copyright  = "Copyright (C) 2026 Antony Holmes"
 	AppId      = "edb-mail-service"
 	AppName    = "Experiments Mail Service"
 	ConfigFile = "config.yaml"
@@ -79,7 +78,10 @@ func loadYaml() AppConfig {
 func Load(ctx context.Context, awsCfg aws.Config) *AppConfig {
 
 	cfg := loadYaml()
-	//env.Load("version.env")
+
+	cfg.App.Version = sys.NewVersionInfo(AppName, "Antony Holmes")
+
+	sys.LoadVersionInfo("version.json", cfg.App.Version)
 
 	//Version = os.Getenv("VERSION")
 	//Updated = os.Getenv("UPDATED")
@@ -95,8 +97,6 @@ func Load(ctx context.Context, awsCfg aws.Config) *AppConfig {
 
 	cfg.Redis.Addr = env.EnvOrMust("REDIS_ADDR", cfg.Redis.Addr)
 	cfg.Redis.Password = env.EnvOrMust("REDIS_PASSWORD", cfg.Redis.Password)
-
-	cfg.App.Version = sys.Must(sys.LoadVersionInfo("version.json"))
 
 	// load some keys
 

@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"net/http"
 	"runtime"
 	"sync"
 	"time"
@@ -149,20 +148,13 @@ func runGin(appconfig *config.AppConfig, emailQueue email.MailQueue) {
 
 	v1Routes.GET("/about",
 		func(c *gin.Context) {
-			c.JSON(http.StatusOK, web.AboutResp{
-				Name:      config.AppName,
-				Version:   appconfig.App.Version.Version,
-				Build:     appconfig.App.Version.Build,
-				Updated:   appconfig.App.Version.Updated,
-				Copyright: config.Copyright,
-			})
+			web.MakeBasicDataResp(c, appconfig.App.Version)
 		})
 
 	v1Routes.GET("/info",
 		func(c *gin.Context) {
-			web.MakeDataResp(c, "", web.InfoResp{
-				Arch:   runtime.GOARCH,
-				IpAddr: c.ClientIP(),
+			web.MakeBasicDataResp(c, web.InfoResp{
+				Arch: runtime.GOARCH,
 			})
 		})
 
