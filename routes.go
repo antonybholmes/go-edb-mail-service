@@ -6,7 +6,7 @@ import (
 
 	"github.com/antonybholmes/go-jobs"
 	email "github.com/antonybholmes/go-mail"
-	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-sys/env"
 	"github.com/antonybholmes/go-users/middleware"
 	"github.com/antonybholmes/go-web"
 	"github.com/gin-gonic/gin"
@@ -39,7 +39,7 @@ func (s *EmailRoutes) TestRoute(c *gin.Context) {
 	mailItem := email.NewTestMailItem(userId, user.Email)
 
 	if err := s.emailQueue.SendMail(ctx, mailItem); err != nil {
-		log.Debug().Err(err).Msgf("Failed to send test email to %s", user.Email)
+		env.Debug().Err(err).Msgf("Failed to send test email to %s", user.Email)
 		web.UnauthorizedResp(c, fmt.Errorf("send email for user %s: %w", user.Subject, err))
 		return
 	}

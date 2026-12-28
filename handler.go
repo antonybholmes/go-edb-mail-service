@@ -17,7 +17,7 @@ import (
 	webforms "github.com/antonybholmes/go-web/forms"
 	"github.com/aws/aws-sdk-go-v2/aws"
 
-	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-sys/env"
 
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
@@ -89,7 +89,6 @@ func (h *EmailHandler) SendPasswordlessSigninEmail(mail *jobs.MailQueueItem) err
 
 	return h.SendEmailWithToken("Passwordless Sign In",
 		mail,
-
 		map[string]web.SignedURL{"default": {URL: h.Config.Auth.URLS.SignIn}},
 		file)
 }
@@ -106,7 +105,6 @@ func (h *EmailHandler) SendVerifyEmail(mail *jobs.MailQueueItem) error {
 
 	return h.SendEmailWithToken("Email Address Verification",
 		mail,
-
 		map[string]web.SignedURL{"default": {URL: h.Config.Auth.URLS.VerifyEmail}},
 		file)
 }
@@ -203,12 +201,10 @@ func (h *EmailHandler) SendOTPEmail(mail *jobs.MailQueueItem) error {
 
 	file := "templates/html/emails/otp/otp.gohtml"
 
-	err := h.SendEmailWithToken(fmt.Sprintf("%s One-Time Passcode", config.AppName),
+	return h.SendEmailWithToken(fmt.Sprintf("%s One-Time Passcode", config.AppName),
 		mail,
 		mail.Links,
 		file)
-
-	return err
 }
 
 func (h *EmailHandler) SendJobEmail(mail *jobs.MailQueueItem) error {
@@ -216,7 +212,7 @@ func (h *EmailHandler) SendJobEmail(mail *jobs.MailQueueItem) error {
 	var file string
 	var title string
 
-	log.Debug().Msgf("mail annoying %s %s %s", mail.Job.ID, mail.From, mail.Job.User.Email)
+	env.Debug().Msgf("mail annoying %s %s %s", mail.Job.ID, mail.From, mail.Job.User.Email)
 
 	switch mail.Job.Status {
 	case jobs.JobStatusSubmitted:
@@ -326,7 +322,7 @@ func (h *EmailHandler) SendEmailWithToken(subject string,
 		return err
 	}
 
-	log.Info().Msgf("%s email sent to %s", m.EmailType, m.To.Address)
+	env.Info().Msgf("%s email sent to %s", m.EmailType, m.To.Address)
 
 	return nil
 }
@@ -371,7 +367,7 @@ func (h *EmailHandler) sendJobEmail(subject string,
 		return err
 	}
 
-	log.Info().Msgf("%s email sent to %s", m.EmailType, m.To.Address)
+	env.Info().Msgf("%s email sent to %s", m.EmailType, m.To.Address)
 
 	return nil
 }
@@ -390,7 +386,7 @@ func (h *EmailHandler) SendTestEmail(
 
 	firstName := GetFirstNameFromMailItem(m, m.To)
 
-	log.Debug().Msgf("First name: %s", firstName)
+	env.Debug().Msgf("First name: %s", firstName)
 
 	emailBody := EmailBody{
 		Name:       firstName,
@@ -409,14 +405,14 @@ func (h *EmailHandler) SendTestEmail(
 		return err
 	}
 
-	log.Info().Msgf("%s email sent to %s", m.EmailType, m.To.Address)
+	env.Info().Msgf("%s email sent to %s", m.EmailType, m.To.Address)
 
 	return nil
 }
 
 func (h *EmailHandler) SendMail(cts context.Context, m *jobs.MailQueueItem) error {
 
-	log.Debug().Msgf("Sending email of type: %s", m.EmailType)
+	env.Debug().Msgf("Sending email of type: %s", m.EmailType)
 
 	switch m.EmailType {
 	case email.EmailTypeVerify:
@@ -444,18 +440,14 @@ func (h *EmailHandler) SendMail(cts context.Context, m *jobs.MailQueueItem) erro
 	case email.EmailTypeTest:
 		return h.SendTestEmail(m)
 	default:
-		log.Debug().Msgf("invalid email type: %s", m.EmailType)
+		env.Debug().Msgf("invalid email type: %s", m.EmailType)
 		return fmt.Errorf("unsupported email type %q", m.EmailType)
 	}
-
 }
 
 // Tries to figure out the recipient's name from the mail item or email address.
 // If name is provided, it is used; otherwise, the name is guessed from the email address.
 func GetNameFromMailItem(m *jobs.MailQueueItem, email *webforms.EmailAddress) string {
-
-	log.Debug().Msgf("Name: %s", m.Name)
-
 	if m.Name != "" {
 		return m.Name
 	}
@@ -483,7 +475,6 @@ func ParseFiles(contentTemplateFiles ...string) (*htmltemplate.Template, error) 
 }
 
 func ExecuteTemplate(t *htmltemplate.Template, body io.Writer, emailBody *EmailBody) error {
-
 	// Execute the "base" template with the provided email body.
 	return t.ExecuteTemplate(body, "base", emailBody)
 }

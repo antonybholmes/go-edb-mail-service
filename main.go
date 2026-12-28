@@ -10,7 +10,7 @@ import (
 	email "github.com/antonybholmes/go-mail"
 	awsmail "github.com/antonybholmes/go-mail/aws"
 	"github.com/antonybholmes/go-sys/env"
-	"github.com/antonybholmes/go-sys/log"
+
 	"github.com/antonybholmes/go-users"
 	"github.com/antonybholmes/go-users/middleware"
 	"github.com/antonybholmes/go-web"
@@ -65,14 +65,14 @@ func main() {
 	// Set the local time zone to America/New_York
 	setLocalTimeZone()
 
-	log.SetAppName(config.AppId)
+	env.SetAppName(config.AppId)
 
 	ctx := context.Background()
 
 	awsCfg, err := awsconfig.LoadDefaultConfig(context.Background())
 
 	if err != nil {
-		log.Fatal().Err(err).Msg("Failed to load AWS config")
+		env.Fatal().Err(err).Msg("Failed to load AWS config")
 	}
 
 	appconfig := config.Load(ctx, awsCfg)
@@ -81,7 +81,7 @@ func main() {
 
 	emailHandler, err := NewEmailHandler(awsCfg, appconfig)
 	if err != nil {
-		log.Fatal().Err(err).Msg("Failed to create email handler")
+		env.Fatal().Err(err).Msg("Failed to create email handler")
 	}
 
 	sqsStore := awsweb.NewSQSStore(sqsClient, appconfig.AWS.SQS.URLs.Mail)
@@ -98,7 +98,7 @@ func main() {
 		appconfig.AWS.SQS.URLs.Mail)
 
 	if err != nil {
-		log.Fatal().Err(err).Msg("Failed to create email consumer")
+		env.Fatal().Err(err).Msg("Failed to create email consumer")
 	}
 
 	var consumer email.QueueConsumer = awsmail.NewSQSEmailConsumer(sqsConsumer,
@@ -123,10 +123,10 @@ func runGin(appconfig *config.AppConfig, emailQueue email.MailQueue) {
 	// through an HTTP endpoint.
 
 	if env.IsProduction() {
-		log.Debug().Msg("running in production mode")
+		env.Debug().Msg("running in production mode")
 		gin.SetMode(gin.ReleaseMode)
 	} else {
-		log.Debug().Msg("running in development mode")
+		env.Debug().Msg("running in development mode")
 		gin.SetMode(gin.DebugMode)
 	}
 

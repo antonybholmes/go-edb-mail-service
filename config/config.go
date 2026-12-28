@@ -6,13 +6,13 @@ import (
 	"os"
 
 	"github.com/antonybholmes/go-sys/auth"
-	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-sys/env"
 	awsweb "github.com/antonybholmes/go-web/aws"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
 
 	"github.com/antonybholmes/go-sys"
-	"github.com/antonybholmes/go-sys/env"
+
 	"go.yaml.in/yaml/v4"
 )
 
@@ -62,13 +62,13 @@ func loadYaml() AppConfig {
 	data, err := os.ReadFile(ConfigFile)
 
 	if err != nil {
-		log.Fatal().Msgf("failed to read config file: %v", err)
+		env.Fatal().Msgf("failed to read config file: %v", err)
 	}
 
 	var cfg AppConfig
 
 	if err := yaml.Load(data, &cfg); err != nil {
-		log.Fatal().Msgf("failed to parse config file: %v", err)
+		env.Fatal().Msgf("failed to parse config file: %v", err)
 	}
 
 	return cfg
@@ -103,7 +103,7 @@ func Load(ctx context.Context, awsCfg aws.Config) *AppConfig {
 	publicKey, err := auth.LoadPublicPEM("jwt.es256.public.pem")
 
 	if err != nil {
-		log.Fatal().Msgf("%s", err)
+		env.Fatal().Msgf("%s", err)
 	}
 
 	cfg.Auth.Keys.JwtES256PublicKey = publicKey
