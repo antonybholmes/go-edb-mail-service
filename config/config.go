@@ -22,14 +22,13 @@ type AppConfig struct {
 		Password string `yaml:"-"`
 	} `yaml:"-"`
 	App struct {
-		Email struct {
+		Version *sys.VersionInfo `yaml:"-"`
+		Email   struct {
 			From       string `yaml:"from"`
 			DoNotReply string `yaml:"doNotReply"`
 		} `yaml:"email"`
 		Port           string   `yaml:"port"`
 		TrustedProxies []string `yaml:"trustedProxies"`
-
-		Version *sys.VersionInfo `yaml:"-"`
 	} `yaml:"app"`
 	Auth struct {
 		Keys struct {

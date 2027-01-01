@@ -1,15 +1,7 @@
 package main
 
 import (
-	"fmt"
-	"uuid"
-
 	"github.com/antonybholmes/go-jobs"
-	email "github.com/antonybholmes/go-mail"
-	"github.com/antonybholmes/go-sys/env"
-	"github.com/antonybholmes/go-users/middleware"
-	"github.com/antonybholmes/go-web"
-	"github.com/gin-gonic/gin"
 )
 
 type (
@@ -20,28 +12,28 @@ type (
 
 // If user sends a signed access token, they should
 // receive a test email at their registered email address.
-func (s *EmailRoutes) TestRoute(c *gin.Context) {
-	user, err := middleware.GetJWTUser(c)
+// func (s *EmailRoutes) TestRoute(c *gin.Context) {
+// 	user, err := userjwt.GetJWTUser(c)
 
-	if err != nil {
-		c.Error(err)
-		return
-	}
+// 	if err != nil {
+// 		c.Error(err)
+// 		return
+// 	}
 
-	ctx := c.Request.Context()
+// 	ctx := c.Request.Context()
 
-	userId, err := uuid.Parse(user.Subject)
-	if err != nil {
-		c.Error(err)
-		return
-	}
+// 	userId, err := uuid.Parse(user.Subject)
+// 	if err != nil {
+// 		c.Error(err)
+// 		return
+// 	}
 
-	mailItem := email.NewTestMailItem(userId, user.Email)
+// 	mailItem := email.NewTestMailItem(userId, user.Email)
 
-	if err := s.emailQueue.SendMail(ctx, mailItem); err != nil {
-		env.Debug().Err(err).Msgf("Failed to send test email to %s", user.Email)
-		web.UnauthorizedResp(c, fmt.Errorf("send email for user %s: %w", user.Subject, err))
-		return
-	}
+// 	if err := s.emailQueue.SendMail(ctx, mailItem); err != nil {
+// 		env.Debug().Err(err).Msgf("Failed to send test email to %s", user.Email)
+// 		web.UnauthorizedResp(c, fmt.Errorf("send email for user %s: %w", user.Subject, err))
+// 		return
+// 	}
 
-}
+// }

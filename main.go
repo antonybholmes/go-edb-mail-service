@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"runtime"
 	"sync"
 	"time"
 
@@ -11,16 +10,9 @@ import (
 	awsmail "github.com/antonybholmes/go-mail/aws"
 	"github.com/antonybholmes/go-sys/env"
 
-	"github.com/antonybholmes/go-users"
-	"github.com/antonybholmes/go-users/middleware"
-	"github.com/antonybholmes/go-web"
 	awsweb "github.com/antonybholmes/go-web/aws"
-	webmiddleware "github.com/antonybholmes/go-web/middleware"
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
-	"github.com/gin-gonic/gin"
-
-	webforms "github.com/antonybholmes/go-web/forms"
 
 	// Importing this package sets GOMEMLIMIT automatically from the cgroup memory limit.
 	// By default, it sets GOMEMLIMIT to 90% of the cgroup memory limit.
@@ -92,14 +84,14 @@ func main() {
 		appconfig.AWS.SQS.MaxReceiveCount,
 	)
 
-	// Create the email queue sending emails
-	emailQueue := awsmail.NewSQSMailQueue(sqsClient,
-		webforms.MustParseEmailAddress(appconfig.App.Email.From),
-		appconfig.AWS.SQS.URLs.Mail)
-
 	if err != nil {
 		env.Fatal().Err(err).Msg("Failed to create email consumer")
 	}
+
+	// Create the email queue sending emails
+	// emailQueue := awsmail.NewSQSMailQueue(sqsClient,
+	// 	webforms.MustParseEmailAddress(appconfig.App.Email.From),
+	// 	appconfig.AWS.SQS.URLs.Mail)
 
 	var consumer email.QueueConsumer = awsmail.NewSQSEmailConsumer(sqsConsumer,
 		emailHandler,
@@ -112,57 +104,57 @@ func main() {
 		consumer.Consume(ctx)
 	})
 
-	runGin(appconfig, emailQueue)
+	//runGin(appconfig, emailQueue)
 
 	wg.Wait()
 }
 
 // runGin starts the HTTP server for email requests.
-func runGin(appconfig *config.AppConfig, emailQueue email.MailQueue) {
-	// once threads are working make a simple server to accept email requests
-	// through an HTTP endpoint.
+// func runGin(appconfig *config.AppConfig, emailQueue email.MailQueue) {
+// 	// once threads are working make a simple server to accept email requests
+// 	// through an HTTP endpoint.
 
-	if env.IsProduction() {
-		env.Debug().Msg("running in production mode")
-		gin.SetMode(gin.ReleaseMode)
-	} else {
-		env.Debug().Msg("running in development mode")
-		gin.SetMode(gin.DebugMode)
-	}
+// 	if env.IsProduction() {
+// 		env.Debug().Msg("running in production mode")
+// 		gin.SetMode(gin.ReleaseMode)
+// 	} else {
+// 		env.Debug().Msg("running in development mode")
+// 		gin.SetMode(gin.DebugMode)
+// 	}
 
-	router := gin.New()
-	router.SetTrustedProxies(appconfig.App.TrustedProxies)
+// 	router := gin.New()
+// 	router.SetTrustedProxies(appconfig.App.TrustedProxies)
 
-	router.Use(gin.Recovery())
-	//router.Use(cors.New(corsConfig))                       // Check CORS first
-	router.Use(webmiddleware.ErrorHandlerMiddleware()) // Handle errors early
-	router.Use(webmiddleware.LoggingMiddleware())      // Log relevant requests only
-	//outer.Use(otelgin.Middleware("edb-server"))           // Trace valid requests
-	//router.Use(sessions.Sessions(cfg.Session.Name, store)) // Load sessions for routes that need them
+// 	router.Use(gin.Recovery())
+// 	//router.Use(cors.New(corsConfig))                       // Check CORS first
+// 	router.Use(webmiddleware.ErrorHandlerMiddleware()) // Handle errors early
+// 	router.Use(webmiddleware.LoggingMiddleware())      // Log relevant requests only
+// 	//outer.Use(otelgin.Middleware("edb-server"))           // Trace valid requests
+// 	//router.Use(sessions.Sessions(cfg.Session.Name, store)) // Load sessions for routes that need them
 
-	claimsParser := middleware.NewUserJWTParser(webmiddleware.NewJwtClaimsECDSAParser(appconfig.Auth.Keys.JwtES256PublicKey))
+// 	claimsParser := userjwt.NewUserJWTParser(webmiddleware.NewJwtClaimsECDSAParser(appconfig.Auth.Keys.JwtES256PublicKey))
 
-	jwtIsAccessTokenMiddleware := middleware.JWTIsSpecificTokenTypeMiddleware(users.TokenTypeAccess, claimsParser)
+// 	jwtIsAccessTokenMiddleware := userjwt.JWTIsSpecificTokenTypeMiddleware(users.TokenTypeAccess, claimsParser)
 
-	v1Routes := router.Group("/v1")
+// 	v1Routes := router.Group("/v1")
 
-	v1Routes.GET("/about",
-		func(c *gin.Context) {
-			web.MakeBasicDataResp(c, appconfig.App.Version)
-		})
+// 	v1Routes.GET("/about",
+// 		func(c *gin.Context) {
+// 			web.MakeBasicDataResp(c, appconfig.App.Version)
+// 		})
 
-	v1Routes.GET("/info",
-		func(c *gin.Context) {
-			web.MakeBasicDataResp(c, web.InfoResp{
-				Arch: runtime.GOARCH,
-			})
-		})
+// 	v1Routes.GET("/info",
+// 		func(c *gin.Context) {
+// 			web.MakeBasicDataResp(c, client.InfoResp{
+// 				Arch: runtime.GOARCH,
+// 			})
+// 		})
 
-	sendRoutes := v1Routes.Group("/send", jwtIsAccessTokenMiddleware)
+// 	//sendRoutes := v1Routes.Group("/send", jwtIsAccessTokenMiddleware)
 
-	emailRoutes := &EmailRoutes{emailQueue: emailQueue}
+// 	//emailRoutes := &EmailRoutes{emailQueue: emailQueue}
 
-	sendRoutes.POST("/test", emailRoutes.TestRoute)
+// 	//sendRoutes.POST("/test", emailRoutes.TestRoute)
 
-	router.Run(appconfig.App.Port)
-}
+// 	router.Run(appconfig.App.Port)
+// }
